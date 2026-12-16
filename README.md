@@ -12,7 +12,7 @@
 - 两端 Hysteria 实际版本须一致。迁入端口有 TCP 业务、未知 UDP 监听、自定义 unit/drop-in 或手动暂停时拒绝迁移。请勿同时修改节点、防火墙、限速、证书或 WG 配置。
 - 源机限速及 PORTBW_OWNER 不随迁。保留目标健康的独立 TBF 策略。仅缺少 owner 字段表示独立，空值、非法归属或源节点标记失配均拒绝。目标节点专属、孤立、异常或无法确认归属的限速须先处理。
 - HY2 黑白名单按迁入端口完整替换。源端无对应条目会清除被替换节点的旧条目，目标独有端口保留。无节点归属的目标名单会阻止迁移。源有名单时目标须先启用匹配的 hy2-guard。独立名单保持独立，节点专属名单按目标最终实例重新绑定，旧版防火墙不能接收专属名单。支持 IPv4/IPv6 CIDR。
-- TBF 和手工防火墙仅支持 [hy2jieshu 650e0c1](https://github.com/liucong552-art/hy2jieshu/tree/650e0c10b9b8648f1f3508743269c4db0da2f5e0) 和 [hy2jieshu 5714754](https://github.com/liucong552-art/hy2jieshu/tree/571475442691db9a620ecc5373832adc875278c6) 的原生版本。源有每日历史时，两端须预装匹配版本的 hy2_traffic。脚本校验程序 SHA-256，版本不符时请先对齐。
+- TBF 新增支持默认 50/50 Mbps、80% 触发的配套版本（SHA256 前缀 a3ddb2b6c524），仅接受已登记的完整哈希。TBF 和手工防火墙继续支持 [hy2jieshu 650e0c1](https://github.com/liucong552-art/hy2jieshu/tree/650e0c10b9b8648f1f3508743269c4db0da2f5e0) 和 [hy2jieshu 5714754](https://github.com/liucong552-art/hy2jieshu/tree/571475442691db9a620ecc5373832adc875278c6) 的原生版本。源有每日历史时，两端须预装匹配版本的 hy2_traffic。脚本校验程序 SHA-256，版本不符时请先对齐。
 - 快照格式 5 要求两端使用同一版本迁移工具。旧格式 2、3、4 仅用于恢复未完成事务。目标未发现迁入域名的 ACME 登记会提示检查，工具不修改 DNS、ACME 账户或续期配置。
 
 ## Windows 一键迁移
@@ -29,7 +29,7 @@
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $body = $client.DownloadData('https://raw.githubusercontent.com/liucong552-art/hy2qianyi/main/hy2qianyi.ps1')
         $hash = ([BitConverter]::ToString($sha256.ComputeHash($body))).Replace('-', '').ToLowerInvariant()
-        if ($hash -ne 'e906472b2d9084dc0eee56f70465f64aa8447e1b88d4ee5347a0f40249fe84ba') { throw '启动脚本校验失败，请重新打开 README 获取最新命令。' }
+        if ($hash -ne '0fa106f82b04bff322ba6cd2ebb8a18c9f0167cb6a5880a582bcfb17faf8e9db') { throw '启动脚本校验失败，请重新打开 README 获取最新命令。' }
     }
     finally {
         [Net.ServicePointManager]::SecurityProtocol = $previousTls
@@ -58,7 +58,7 @@
   trap 'exit 129' HUP
   curl --proto '=https' -fsSL --max-time 90 \
     https://raw.githubusercontent.com/liucong552-art/hy2qianyi/main/hy2qianyi.py -o "$d/hy2qianyi.py"
-  printf '%s  %s\n' '4788a5611362a25ea3cf983fbfa25a8cad709aa733bdd944574080b9adb5bd31' "$d/hy2qianyi.py" | sha256sum -c -
+  printf '%s  %s\n' 'b4408e241c0aff5bbcbd3bb7292d553ffd37d8f85f82c216a70a075301310c54' "$d/hy2qianyi.py" | sha256sum -c -
   python3 -I -B "$d/hy2qianyi.py" send
 )
 ```
