@@ -29,7 +29,7 @@
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $body = $client.DownloadData('https://raw.githubusercontent.com/liucong552-art/hy2qianyi/main/hy2qianyi.ps1')
         $hash = ([BitConverter]::ToString($sha256.ComputeHash($body))).Replace('-', '').ToLowerInvariant()
-        if ($hash -ne '0fa106f82b04bff322ba6cd2ebb8a18c9f0167cb6a5880a582bcfb17faf8e9db') { throw '启动脚本校验失败，请重新打开 README 获取最新命令。' }
+        if ($hash -ne 'bf3ace955ddb89a521db9e677f3afd74f0858df607a0aa507df1316a8504c6dd') { throw '启动脚本校验失败，请重新打开 README 获取最新命令。' }
     }
     finally {
         [Net.ServicePointManager]::SecurityProtocol = $previousTls
@@ -58,7 +58,7 @@
   trap 'exit 129' HUP
   curl --proto '=https' -fsSL --max-time 90 \
     https://raw.githubusercontent.com/liucong552-art/hy2qianyi/main/hy2qianyi.py -o "$d/hy2qianyi.py"
-  printf '%s  %s\n' 'b4408e241c0aff5bbcbd3bb7292d553ffd37d8f85f82c216a70a075301310c54' "$d/hy2qianyi.py" | sha256sum -c -
+  printf '%s  %s\n' '18102ed140b3571a610c5ebbab5e28e19d41857bf10768f0c04441923ad54d41' "$d/hy2qianyi.py" | sha256sum -c -
   python3 -I -B "$d/hy2qianyi.py" send
 )
 ```
